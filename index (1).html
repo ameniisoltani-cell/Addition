@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les additions 2e année</title>
+<meta name="claude:search" content="Site interactif en français pour pratiquer l'addition en 2e année, aligné sur le programme de mathématiques de l'Ontario. L'élève choisit un niveau puis résout des additions avec la méthode de l'arbre, la droite numérique, la grille de 100, le matériel de base 10 ou le rekenrek, en manipulant chaque outil. Page jaune et bleu aux formes arrondies, avec étoiles à gagner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14161c);--ink:light-dark(#1b1d24,#f2f0ea);--soft:light-dark(#5b5f6b,#b8b6ae);
+--sun:light-dark(#ffd23f,#3a3000);--sunInk:light-dark(#1b1d24,#ffe48a);
+--blue:light-dark(#1f5fbf,#7fb0ff);--red:light-dark(#e23d3d,#ff7a6e);--ok:light-dark(#1d8a4a,#5fd393);
+--card:light-dark(#f4f6fb,#1f222b);--line:light-dark(#d8dce6,#343846);--rod:#f2c200;--rod2:#ff9f1c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.eq,.big{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.05}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;font-weight:800;min-height:44px;border-radius:14px;border:2px solid transparent;padding:6px 16px;cursor:pointer;background:var(--blue);color:#fff}
+button.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+input{font:inherit;font-size:16px}
+header{background:var(--sun);color:var(--sunInk)}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,50px);margin:0}
+header p{margin:4px 0 0;font-weight:700}
+.score{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px}
+.star{width:30px;height:30px}
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+header .levels{justify-content:flex-start}
+.levels button{background:rgba(255,255,255,.6);color:#1b1d24;border-color:rgba(0,0,0,.12);text-align:left;line-height:1.15;padding:8px 14px}
+:root[data-theme=dark] .levels button{background:#00000044;color:var(--sunInk)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .levels button{background:#00000044;color:var(--sunInk)}}
+.levels button small{display:block;font-weight:700;opacity:.8}
+.levels button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.prob{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
+.eq{font-size:clamp(44px,9vw,84px);font-weight:800;display:flex;align-items:center;gap:.25em;flex-wrap:wrap}
+.eq .n{color:var(--blue)}
+#ans{width:2.6em;font:inherit;font-size:1em;font-weight:800;text-align:center;border:4px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);padding:0}
+#ans.good{border-color:var(--ok);color:var(--ok)}#ans.bad{border-color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+#msg{min-height:1.6em;font-weight:800;font-size:19px;margin:6px 0 0}
+#msg.good{color:var(--ok)}#msg.bad{color:var(--red)}
+.used{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:15px;color:var(--soft)}
+.used span{border:2px solid var(--line);border-radius:99px;padding:0 10px}
+.used span.on{border-color:var(--ok);color:var(--ok);font-weight:800}
+#mine{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#mine.open{display:flex}
+#mine input{width:5em;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:var(--ink)}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:3px solid var(--line);margin-bottom:0}
+nav.tabs a{flex:none;text-decoration:none;color:var(--ink);font-weight:800;padding:10px 16px;border-radius:14px 14px 0 0;border:3px solid transparent;border-bottom:0;margin-bottom:-3px}
+nav.tabs a[aria-current=page]{background:var(--bg);border-color:var(--line);color:var(--blue)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;padding-top:20px}
+@media(max-width:820px){.work{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:22px;padding:clamp(12px,2.5vw,24px)}
+aside h3{font-size:26px;margin:0 0 6px}
+aside .tip{background:var(--sun);color:var(--sunInk);border-radius:16px;padding:12px 14px;font-weight:800;margin:10px 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tools .jump{background:var(--red)}
+.log{font-weight:800;color:var(--blue);margin-top:10px;font-size:19px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+/* arbre */
+.tree{position:relative;width:100%;max-width:560px;aspect-ratio:5/4;margin:0 auto}
+.tree svg{position:absolute;inset:0;width:100%;height:100%}
+.tree svg line{stroke:var(--soft);stroke-width:.5}
+.tree .bx{position:absolute;transform:translate(-50%,-50%);width:clamp(54px,14vw,76px);height:clamp(44px,10vw,56px);text-align:center;font-weight:800;font-size:clamp(20px,4vw,28px);border:3px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+.tree .bx.good{border-color:var(--ok);color:var(--ok)}.tree .bx.bad{border-color:var(--red)}
+.tree .lbl{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-family:"Baloo 2",sans-serif;font-size:clamp(22px,4.5vw,32px)}
+.tree .top{color:var(--blue)}
+.tree .cap{position:absolute;transform:translate(-50%,0);font-size:14px;color:var(--soft);font-weight:700;white-space:nowrap}
+/* droite */
+#lineSvg{display:block}
+#lineSvg text{font-family:Nunito,sans-serif;font-weight:800;fill:var(--ink)}
+/* grille */
+.grid100{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:520px;margin:0 auto}
+.grid100 div{aspect-ratio:1;display:grid;place-items:center;font-weight:800;font-size:clamp(12px,2.6vw,17px);background:var(--bg);border-radius:8px;border:2px solid var(--line)}
+.grid100 .path{background:light-dark(#d9e7ff,#223a66);border-color:var(--blue)}
+.grid100 .start{background:var(--sun);color:var(--sunInk);border-color:var(--sunInk)}
+.grid100 .cur{background:var(--red);color:#fff;border-color:var(--red)}
+/* base 10 */
+.b10{display:flex;flex-wrap:wrap;gap:22px 34px;align-items:flex-end;min-height:260px}
+.grp{display:flex;flex-direction:column;gap:6px}
+.grp h4{margin:0;font-family:"Baloo 2",sans-serif;font-size:22px;color:var(--blue)}
+.blocks{display:flex;align-items:flex-end;gap:8px}
+.cubes{display:grid;grid-template-columns:repeat(2,28px);gap:6px;align-content:end}
+.blk{position:relative;padding:0;min-height:0;border:2px solid #9a7a00;background:var(--rod);border-radius:4px;cursor:pointer}
+.b-b .blk{background:var(--rod2);border-color:#a85d00}
+.b-n .blk{background:#7bd389;border-color:#2b7a3a}
+.rod{width:28px;height:220px;background-image:repeating-linear-gradient(to bottom,transparent 0 20px,rgba(0,0,0,.28) 20px 22px)}
+.cube{width:28px;height:28px}
+.blk[data-c]::after{content:attr(data-c);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);color:var(--blue);font-weight:800;font-size:15px}
+.cube[data-c]::after{left:auto;right:auto;bottom:auto;top:50%;transform:translateY(-50%);left:100%;padding-left:2px;font-size:13px}
+.cubes{grid-template-columns:repeat(2,50px)}
+.blocks{margin-top:22px}
+/* rekenrek */
+.rek{background:#5a3b1f;border-radius:16px;padding:14px 18px;max-width:640px;margin:0 auto;display:grid;gap:6px}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr) 40px;align-items:center;gap:8px}
+.row .tag{font-size:13px;font-weight:800;color:#ffe48a;line-height:1.1}
+.row .cnt{color:#fff;font-weight:800;text-align:right}
+.wire{display:flex;align-items:center;background:linear-gradient(#bbb,#bbb) center/100% 3px no-repeat;height:30px}
+.wire .sp{flex:1}
+.bead{width:clamp(16px,3.6vw,28px);height:clamp(16px,3.6vw,28px);min-height:0;padding:0;border-radius:50%;border:0;background:radial-gradient(circle at 35% 35%,#ff9b9b,#d41f1f 60%,#8c0d0d);margin:0 1px}
+.bead.w{background:radial-gradient(circle at 35% 35%,#fff,#e2e2e2 60%,#a9a9a9)}
+.row.a .bead{cursor:default}
+.footer{background:var(--sun);color:var(--sunInk);margin-top:36px}
+.footer h2{font-size:clamp(28px,4vw,40px);margin:0 0 12px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.steps div{background:rgba(255,255,255,.55);border-radius:16px;padding:12px 14px}
+:root[data-theme=dark] .steps div{background:#00000040}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .steps div{background:#00000040}}
+.steps b{font-family:"Baloo 2",sans-serif;font-size:22px;display:block}
+.note{font-size:14px;margin-top:12px}
+@media(prefers-reduced-motion:no-preference){.blk,.bead,.grid100 div{transition:background .2s,transform .2s}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>Les additions</h1>
+   <p>2e année · Choisis ton niveau, puis une stratégie.</p>
+  </div>
+  <div class="score" aria-live="polite">
+   <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.6 5.6 21.2l1.6-7.1L1.8 9.3 9 8.6z" fill="#ff9f1c" stroke="#1b1d24" stroke-width="1.2" stroke-linejoin="round"/></svg>
+   <span id="stars">0</span> étoiles
+  </div>
+ </div>
+ <div class="wrap levels" id="levels" role="group" aria-label="Niveau"></div>
+</header>
+
+<section class="band">
+ <div class="wrap">
+  <div class="prob">
+   <div>
+    <form class="eq" id="eqForm" autocomplete="off">
+     <span class="n" id="na">24</span><span>+</span><span class="n" id="nb">13</span><span>=</span>
+     <input id="ans" inputmode="numeric" maxlength="3" aria-label="Ta réponse">
+    </form>
+    <p id="msg" aria-live="polite"></p>
+    <div class="used" id="used"></div>
+   </div>
+   <div class="acts">
+    <button id="check" type="submit" form="eqForm">Vérifier</button>
+    <button id="next" class="alt" type="button">Nouveau problème</button>
+    <button id="mineBtn" class="alt" type="button">Mon problème</button>
+   </div>
+  </div>
+  <form id="mine" aria-label="Écrire mon problème">
+   <input id="ma" inputmode="numeric" aria-label="Premier nombre" placeholder="35"> +
+   <input id="mb" inputmode="numeric" aria-label="Deuxième nombre" placeholder="27">
+   <button type="submit">Essayer</button>
+   <span id="mineMsg" style="color:var(--soft);font-size:15px">La somme doit être 100 ou moins.</span>
+  </form>
+
+  <nav class="tabs scroll" id="tabs" aria-label="Stratégies" style="margin-top:22px"></nav>
+  <div class="work">
+   <div class="panel" id="stage"></div>
+   <aside>
+    <h3 id="sTitle"></h3>
+    <div id="sHow"></div>
+    <div class="tip" id="sTip"></div>
+    <p style="font-size:15px;color:var(--soft)">Défi : trouve la réponse avec deux stratégies différentes pour gagner une étoile bonus.</p>
+   </aside>
+  </div>
+ </div>
+</section>
+
+<section class="band footer">
+ <div class="wrap">
+  <h2>Pour l'enseignante ou l'enseignant</h2>
+  <p style="max-width:70ch;margin-top:0">Les niveaux suivent le programme-cadre de mathématiques de l'Ontario (2020), 2e année, domaine B Nombres, attente B2 Opérations : faits d'addition jusqu'à 20 (B2.2), calcul mental pour des sommes jusqu'à 50 (B2.3), puis objets, schémas et équations pour des sommes jusqu'à 100 (B2.4).</p>
+  <div class="steps" id="steps"></div>
+  <p class="note">Stratégies reprises de la fiche « Révision – Les additions » : droite numérique, rekenrek, décomposition (arbre), matériel de base 10 et grille de 100. Les étoiles sont gardées seulement sur cet appareil.</p>
+ </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const LV=[
+ {t:'Niveau 1',d:'Jusqu\'à 20, sans regroupement',max:20,min:2,carry:false,ex:'12 + 5',cur:'B2.2'},
+ {t:'Niveau 2',d:'Jusqu\'à 50, sans regroupement',max:50,min:21,carry:false,ex:'23 + 14',cur:'B2.3'},
+ {t:'Niveau 3',d:'Jusqu\'à 50, avec regroupement',max:50,min:21,carry:true,ex:'27 + 15',cur:'B2.3'},
+ {t:'Niveau 4',d:'Jusqu\'à 100, sans regroupement',max:100,min:51,carry:false,ex:'42 + 35',cur:'B2.4'},
+ {t:'Niveau 5',d:'Jusqu\'à 100, avec regroupement',max:100,min:51,carry:true,ex:'38 + 27',cur:'B2.4'}];
+const ST=[
+ {id:'arbre',n:'Arbre',t:'La méthode de l\'arbre',h:'Décompose chaque nombre en dizaines et en unités. Additionne les dizaines ensemble, puis les unités ensemble. Enfin, additionne les deux résultats.',tip:'24 + 13 : 20 + 10 = 30, 4 + 3 = 7, 30 + 7 = 37'},
+ {id:'droite',n:'Droite numérique',t:'La droite numérique',h:'Pars du premier nombre. Fais des bonds de 10 pour les dizaines du deuxième nombre, puis des bonds de 1 pour les unités.',tip:'Fais d\'abord les bonds de 10, ensuite les bonds de 1.'},
+ {id:'grille',n:'Grille de 100',t:'La grille de 100',h:'Pars du premier nombre. Descends d\'une rangée pour chaque dizaine (+10), puis avance d\'une case pour chaque unité (+1).',tip:'Descendre d\'une rangée, c\'est ajouter 10.'},
+ {id:'base10',n:'Base 10',t:'Le matériel de base 10',h:'Les barres valent 10, les petits cubes valent 1. Touche chaque bloc pour le compter. S\'il y a 10 cubes ou plus, échange 10 cubes contre une barre.',tip:'Compte les dizaines, ensuite les unités.'},
+ {id:'rekenrek',n:'Rekenrek',t:'Le rekenrek',h:'Le premier nombre est déjà placé. Glisse les billes du deuxième nombre vers la gauche : une rangée complète pour chaque dizaine, puis les unités.',tip:'Compte les dizaines (rangées pleines), ensuite les unités.'}];
+
+let S={lv:0,a:12,b:5,tab:'arbre',stars:0,used:{},done:{}};
+try{const s=JSON.parse(localStorage.getItem('add2')||'{}');if(s.stars)S.stars=s.stars;if(s.lv!=null)S.lv=s.lv;if(s.done)S.done=s.done}catch(e){}
+const save=()=>{try{localStorage.setItem('add2',JSON.stringify({stars:S.stars,lv:S.lv,done:S.done}))}catch(e){}};
+let W={}; // workspace state per strategy
+
+const rnd=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+function gen(){
+ const L=LV[S.lv];
+ for(let i=0;i<5000;i++){
+  const a=rnd(1,L.max-1),b=rnd(1,L.max-a),s=a+b,c=a%10+b%10>=10;
+  if(s<L.min||s>L.max||c!==L.carry)continue;
+  if(S.lv>0&&(a<10||b<10))continue;
+  if(S.lv===0&&(a<10&&b<10||a<2||b<2))continue;
+  if(a===S.a&&b===S.b)continue;
+  return [a,b];
+ }
+ return [12,5];
+}
+function setProb(a,b){S.a=a;S.b=b;S.used={};resetWork();$('ans').value='';$('ans').className='';say('');renderTop();renderStage()}
+function resetWork(){W={}}
+function say(t,c){const m=$('msg');m.textContent=t;m.className=c||''}
+
+function renderTop(){
+ $('na').textContent=S.a;$('nb').textContent=S.b;$('stars').textContent=S.stars;
+ $('levels').innerHTML=LV.map((l,i)=>`<button type="button" data-l="${i}" aria-pressed="${i===S.lv}">${l.t}<small>${l.d}</small></button>`).join('');
+ $('used').innerHTML='Stratégies réussies : '+ST.map(s=>`<span class="${S.used[s.id]?'on':''}">${S.used[s.id]?'✓ ':''}${s.n}</span>`).join('');
+ $('tabs').innerHTML=ST.map(s=>`<a href="#${s.id}" ${s.id===S.tab?'aria-current="page"':''}>${s.n}</a>`).join('');
+}
+function renderSide(){const s=ST.find(x=>x.id===S.tab);$('sTitle').textContent=s.t;$('sHow').textContent=s.h;$('sTip').textContent=s.tip}
+
+/* ---------- ARBRE ---------- */
+const TP={a:[30,8],b:[70,8],d1:[15,36],u1:[39,36],d2:[61,36],u2:[85,36],D:[33,66],U:[67,66],T:[50,92]};
+const TL=[['a','d1'],['a','u1'],['b','d2'],['b','u2'],['d1','D'],['d2','D'],['u1','U'],['u2','U'],['D','T'],['U','T']];
+const ORDER=['d1','u1','d2','u2','D','U','T'];
+function treeVals(){const a=S.a,b=S.b;return{d1:a-a%10,u1:a%10,d2:b-b%10,u2:b%10,D:a-a%10+b-b%10,U:a%10+b%10,T:a+b}}
+function drawArbre(el){
+ const w=W.arbre||(W.arbre={});
+ const lines=TL.map(([p,q])=>`<line x1="${TP[p][0]}" y1="${TP[p][1]+4}" x2="${TP[q][0]}" y2="${TP[q][1]-5}"/>`).join('');
+ const bx=ORDER.map(k=>`<input class="bx" id="t_${k}" inputmode="numeric" maxlength="3" style="left:${TP[k][0]}%;top:${TP[k][1]}%" value="${w[k]??''}" aria-label="${{d1:'dizaines du premier nombre',u1:'unités du premier nombre',d2:'dizaines du deuxième nombre',u2:'unités du deuxième nombre',D:'somme des dizaines',U:'somme des unités',T:'total'}[k]}">`).join('');
+ const plus=[[27,36],[73,36],[50,66]].map(([x,y])=>`<span class="lbl" style="left:${x}%;top:${y}%">+</span>`).join('');
+ el.innerHTML=`<div class="tree"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>
+ <span class="lbl top" style="left:30%;top:8%">${S.a}</span><span class="lbl" style="left:50%;top:8%">+</span><span class="lbl top" style="left:70%;top:8%">${S.b}</span>
+ ${bx}${plus}
+ <span class="cap" style="left:33%;top:74%">dizaines</span><span class="cap" style="left:67%;top:74%">unités</span></div>
+ <div class="tools"><button type="button" id="tCheck">Vérifier mon arbre</button><button type="button" class="alt" id="tHint">Montre une étape</button><button type="button" class="alt" id="tClear">Effacer</button></div>
+ <p class="log" id="tMsg"></p>`;
+ el.querySelectorAll('.bx').forEach(i=>i.oninput=()=>{w[i.id.slice(2)]=i.value;i.classList.remove('good','bad')});
+ const V=treeVals();
+ $('tCheck').onclick=()=>{let ok=0;ORDER.forEach(k=>{const i=$('t_'+k),v=i.value.trim(),good=(v===''?V[k]===0&&k!=='T':+v===V[k]);i.classList.toggle('good',good);i.classList.toggle('bad',!good);ok+=good});
+  $('tMsg').textContent=ok===7?`Bravo ! ${V.D} + ${V.U} = ${V.T}. Écris ${V.T} dans la réponse.`:`${ok} cases sur 7 sont bonnes. Corrige les cases rouges.`};
+ $('tHint').onclick=()=>{const k=ORDER.find(k=>+$('t_'+k).value!==V[k]||$('t_'+k).value==='');if(!k)return;w[k]=V[k];$('t_'+k).value=V[k];$('t_'+k).classList.add('good');
+  $('tMsg').textContent={d1:`${S.a} a ${V.d1/10} dizaine(s) : ${V.d1}.`,u1:`${S.a} a ${V.u1} unité(s).`,d2:`${S.b} a ${V.d2/10} dizaine(s) : ${V.d2}.`,u2:`${S.b} a ${V.u2} unité(s).`,D:`Les dizaines : ${V.d1} + ${V.d2} = ${V.D}.`,U:`Les unités : ${V.u1} + ${V.u2} = ${V.U}.`,T:`${V.D} + ${V.U} = ${V.T}.`}[k]};
+ $('tClear').onclick=()=>{W.arbre={};drawArbre(el)};
+}
+
+/* ---------- DROITE ---------- */
+function drawDroite(el){
+ const w=W.droite||(W.droite={pos:[S.a]});
+ const s=S.a+S.b,lo=Math.floor(S.a/10)*10,hi=Math.min(100,Math.ceil(s/10)*10+10);
+ el.innerHTML=`<div class="scroll" id="lnWrap"><svg id="lineSvg" height="190" role="img" aria-label="Droite numérique"></svg></div>
+ <div class="tools"><button type="button" class="jump" id="j10">Bond de +10</button><button type="button" class="jump" id="j1">Bond de +1</button><button type="button" class="alt" id="jUndo">Annuler</button><button type="button" class="alt" id="jReset">Recommencer</button><button type="button" class="alt" id="jShow">Montre-moi</button></div>
+ <p class="log" id="jLog"></p>`;
+ const svg=$('lineSvg'),wrap=$('lnWrap');
+ function draw(){
+  const n=hi-lo,W0=Math.max(wrap.clientWidth,n*18+40),px=v=>20+(v-lo)*(W0-40)/n,y=150;
+  svg.setAttribute('width',W0);
+  let g=`<line x1="10" y1="${y}" x2="${W0-10}" y2="${y}" stroke="currentColor" stroke-width="3"/>`;
+  for(let v=lo;v<=hi;v++){const big=v%10===0,mid=v%5===0;g+=`<line x1="${px(v)}" x2="${px(v)}" y1="${y-(big?12:mid?9:6)}" y2="${y+(big?12:mid?9:6)}" stroke="currentColor" stroke-width="${big?3:1.5}"/>`;
+   if(big||n<=40||mid)g+=`<text x="${px(v)}" y="${y+32}" text-anchor="middle" font-size="${big?17:13}">${v}</text>`}
+  const P=w.pos;
+  for(let i=1;i<P.length;i++){const x1=px(P[i-1]),x2=px(P[i]),d=P[i]-P[i-1],h=d>=10?70:30,col=d>=10?'var(--red)':'var(--blue)';
+   g+=`<path d="M${x1} ${y-6} Q${(x1+x2)/2} ${y-6-h*2} ${x2} ${y-6}" fill="none" stroke="${col}" stroke-width="3"/><text x="${(x1+x2)/2}" y="${y-10-h}" text-anchor="middle" font-size="15" style="fill:${col}">+${d}</text>`}
+  const c=px(P[P.length-1]);
+  g+=`<circle cx="${px(S.a)}" cy="${y}" r="9" fill="var(--sun)" stroke="currentColor" stroke-width="2"/>`;
+  g+=`<g transform="translate(${c} ${y-24})"><ellipse cx="0" cy="8" rx="13" ry="10" fill="#3fa34d" stroke="#1d5a26" stroke-width="2"/><circle cx="-6" cy="-3" r="5" fill="#fff" stroke="#1d5a26" stroke-width="2"/><circle cx="6" cy="-3" r="5" fill="#fff" stroke="#1d5a26" stroke-width="2"/><circle cx="-6" cy="-3" r="2" fill="#111"/><circle cx="6" cy="-3" r="2" fill="#111"/><path d="M-5 10 Q0 14 5 10" stroke="#1d5a26" stroke-width="2" fill="none"/></g>`;
+  svg.innerHTML=g;svg.style.color=getComputedStyle(document.body).color;
+  $('jLog').textContent=P.join(' → ');
+  $('j10').disabled=P.at(-1)+10>hi;$('j1').disabled=P.at(-1)+1>hi;
+  wrap.scrollLeft=Math.max(0,c-wrap.clientWidth/2);
+ }
+ const go=d=>{w.pos.push(w.pos.at(-1)+d);draw()};
+ $('j10').onclick=()=>go(10);$('j1').onclick=()=>go(1);
+ $('jUndo').onclick=()=>{if(w.pos.length>1)w.pos.pop();draw()};
+ $('jReset').onclick=()=>{w.pos=[S.a];draw()};
+ $('jShow').onclick=()=>{w.pos=[S.a];let p=S.a;for(let i=0;i<Math.floor(S.b/10);i++)w.pos.push(p+=10);for(let i=0;i<S.b%10;i++)w.pos.push(p+=1);draw()};
+ const ro=new ResizeObserver(draw);ro.observe(wrap);W._ro=ro;
+}
+
+/* ---------- GRILLE ---------- */
+function drawGrille(el){
+ const w=W.grille||(W.grille={pos:[S.a]});
+ el.innerHTML=`<div class="grid100" id="g100" aria-label="Grille de 100"></div>
+ <div class="tools"><button type="button" class="jump" id="g10">+10 (descends)</button><button type="button" class="jump" id="g1">+1 (avance)</button><button type="button" class="alt" id="gUndo">Annuler</button><button type="button" class="alt" id="gReset">Recommencer</button><button type="button" class="alt" id="gShow">Montre-moi</button></div>
+ <p class="log" id="gLog"></p>`;
+ function draw(){
+  const P=w.pos,cur=P.at(-1),set=new Set(P);
+  $('g100').innerHTML=Array.from({length:100},(_,i)=>{const v=i+1;return `<div class="${v===cur?'cur':v===S.a?'start':set.has(v)?'path':''}">${v}</div>`}).join('');
+  $('gLog').textContent=P.map((v,i)=>i?`(+${v-P[i-1]}) ${v}`:v).join(' → ');
+  $('g10').disabled=cur+10>100;$('g1').disabled=cur+1>100;
+ }
+ const go=d=>{w.pos.push(w.pos.at(-1)+d);draw()};
+ $('g10').onclick=()=>go(10);$('g1').onclick=()=>go(1);
+ $('gUndo').onclick=()=>{if(w.pos.length>1)w.pos.pop();draw()};
+ $('gReset').onclick=()=>{w.pos=[S.a];draw()};
+ $('gShow').onclick=()=>{w.pos=[S.a];let p=S.a;for(let i=0;i<Math.floor(S.b/10);i++)w.pos.push(p+=10);for(let i=0;i<S.b%10;i++)w.pos.push(p+=1);draw()};
+ draw();
+}
+
+/* ---------- BASE 10 ---------- */
+function drawBase(el){
+ let w=W.base10;
+ if(!w){let id=0;const bl=[];[['a',S.a],['b',S.b]].forEach(([g,v])=>{for(let i=0;i<Math.floor(v/10);i++)bl.push({id:id++,g,t:'rod'});for(let i=0;i<v%10;i++)bl.push({id:id++,g,t:'cube'})});w=W.base10={bl,c:{},n:0,id}}
+ el.innerHTML=`<div class="b10" id="b10"></div>
+ <div class="tools"><button type="button" class="jump" id="bEx">Échanger 10 cubes contre 1 barre</button><button type="button" class="alt" id="bReset">Recommencer</button><button type="button" class="alt" id="bShow">Montre-moi</button></div>
+ <p class="log" id="bLog"></p>`;
+ function draw(msg){
+  const G=[['a',S.a,'Premier nombre'],['b',S.b,'Deuxième nombre'],['n',null,'Nouvelle dizaine']];
+  $('b10').innerHTML=G.map(([g,v,lab])=>{const B=w.bl.filter(x=>x.g===g);if(!B.length)return'';
+   const blk=x=>`<button type="button" class="blk ${x.t}" data-id="${x.id}" ${w.c[x.id]?`data-c="${w.c[x.id]}"`:''} aria-label="${x.t==='rod'?'barre de 10':'cube de 1'}${w.c[x.id]?', compté '+w.c[x.id]:''}"></button>`;
+   return `<div class="grp b-${g}"><h4>${v??''}</h4><span style="font-size:14px;color:var(--soft);font-weight:700">${lab}</span><div class="blocks">${B.filter(x=>x.t==='rod').map(blk).join('')}<div class="cubes">${B.filter(x=>x.t==='cube').map(blk).join('')}</div></div></div>`}).join('');
+  $('b10').querySelectorAll('.blk').forEach(b=>b.onclick=()=>count(+b.dataset.id));
+  const cubes=w.bl.filter(x=>x.t==='cube').length;
+  $('bEx').disabled=cubes<10;
+  $('bLog').textContent=msg??(w.n?`Tu as compté jusqu'à ${w.n}.`:cubes>=10?`Il y a ${cubes} cubes : tu peux faire une nouvelle barre de 10 !`:'Touche les barres pour compter par 10.');
+ }
+ function count(id){
+  const x=w.bl.find(b=>b.id===id);if(w.c[id])return;
+  if(x.t==='cube'&&w.bl.some(b=>b.t==='rod'&&!w.c[b.id])){draw('Compte d\'abord toutes les barres (les dizaines).');return}
+  w.n+=x.t==='rod'?10:1;w.c[id]=w.n;
+  const left=w.bl.filter(b=>!w.c[b.id]).length;
+  draw(left?undefined:`Tous les blocs sont comptés : ${w.n}. Écris-le dans la réponse.`);
+ }
+ $('bEx').onclick=()=>{let k=10;for(const g of['b','a'])for(let i=w.bl.length-1;i>=0&&k;i--)if(w.bl[i].g===g&&w.bl[i].t==='cube'){w.bl.splice(i,1);k--}
+  w.bl.push({id:w.id++,g:'n',t:'rod'});w.c={};w.n=0;draw('10 cubes = 1 barre de 10. Maintenant, compte !')};
+ $('bReset').onclick=()=>{W.base10=null;drawBase(el)};
+ $('bShow').onclick=()=>{w.c={};w.n=0;[...w.bl.filter(b=>b.t==='rod'),...w.bl.filter(b=>b.t==='cube')].forEach(b=>{w.n+=b.t==='rod'?10:1;w.c[b.id]=w.n});draw(`Dizaines d'abord, ensuite les unités : ${w.n}.`)};
+ draw();
+}
+
+/* ---------- REKENREK ---------- */
+function drawRek(el){
+ let w=W.rekenrek;
+ if(!w){const rows=[];const fill=(v,who)=>{for(let i=0;i<Math.floor(v/10);i++)rows.push({who,m:who==='a'?10:0});if(v%10)rows.push({who,m:who==='a'?v%10:0})};fill(S.a,'a');fill(S.b,'b');while(rows.length<10)rows.push({who:'b',m:0});w=W.rekenrek={rows}}
+ el.innerHTML=`<div class="rek" id="rek"></div>
+ <div class="tools"><button type="button" class="alt" id="rReset">Recommencer</button><button type="button" class="alt" id="rShow">Montre-moi</button></div>
+ <p class="log" id="rLog"></p>`;
+ function draw(){
+  let firstB=true;
+  $('rek').innerHTML=w.rows.map((r,ri)=>{
+   const beads=i=>`<button type="button" class="bead ${i>=5?'w':''}" data-r="${ri}" data-i="${i}" aria-label="bille ${i+1}" ${r.who==='a'?'disabled style="opacity:1"':''}></button>`;
+   const L=[],R=[];for(let i=0;i<10;i++)(i<r.m?L:R).push(beads(i));
+   let tag='';if(r.who==='a'&&ri===0)tag=`${S.a}`;if(r.who==='b'&&firstB){tag=`+ ${S.b}`;firstB=false}
+   return `<div class="row ${r.who}"><span class="tag">${tag}</span><div class="wire">${L.join('')}<span class="sp"></span>${R.join('')}</div><span class="cnt">${r.m||''}</span></div>`}).join('');
+  $('rek').querySelectorAll('.bead:not([disabled])').forEach(b=>b.onclick=()=>{const r=w.rows[+b.dataset.r],i=+b.dataset.i;r.m=i<r.m?i:i+1;draw()});
+  const added=w.rows.filter(r=>r.who==='b').reduce((s,r)=>s+r.m,0);
+  $('rLog').textContent=added===S.b?`Tu as glissé ${S.b} bille${S.b>1?'s':''}. Compte les rangées pleines (dizaines), ensuite les unités.`:`Glisse ${S.b} billes. Pour l'instant : ${added}.`;
+ }
+ $('rReset').onclick=()=>{W.rekenrek=null;drawRek(el)};
+ $('rShow').onclick=()=>{let left=S.b;w.rows.forEach(r=>{if(r.who!=='b')return;r.m=Math.min(10,left);left-=r.m});
+  // keep the units on their own row as on the sheet
+  const tens=Math.floor(S.b/10),u=S.b%10;let k=0;w.rows.forEach(r=>{if(r.who!=='b')return;r.m=k<tens?10:k===tens?u:0;k++});draw()};
+ draw();
+}
+
+function renderStage(){
+ if(W._ro){W._ro.disconnect();delete W._ro}
+ const el=$('stage');
+ ({arbre:drawArbre,droite:drawDroite,grille:drawGrille,base10:drawBase,rekenrek:drawRek})[S.tab](el);
+ renderSide();
+}
+
+/* ---------- vérifier ---------- */
+$('eqForm').onsubmit=e=>{
+ e.preventDefault();
+ const v=$('ans').value.trim(),s=S.a+S.b,A=$('ans');
+ if(v===''){say('Écris ta réponse dans la case.','bad');A.focus();return}
+ const n=+v;
+ if(n===s){
+  A.className='good';
+  const first=!S.used[S.tab];
+  S.used[S.tab]=true;
+  const k=Object.keys(S.used).length;
+  if(first){S.stars++;if(k===2)S.stars++;S.done[S.lv]=(S.done[S.lv]||0)+(k===1?1:0)}
+  save();renderTop();
+  const lvDone=S.done[S.lv]||0;
+  if(k===1)say(`Bravo ! ${S.a} + ${S.b} = ${s}. Vérifie avec une autre stratégie pour une étoile bonus.`,'good');
+  else say(`Super ! ${k} stratégies, la même réponse : ${s}. Essaie un nouveau problème.`,'good');
+  if(lvDone>=5&&lvDone%5===0&&S.lv<4&&k===1)say(`Bravo ! ${s}. Tu as réussi ${lvDone} problèmes : essaie le ${LV[S.lv+1].t} !`,'good');
+ }else{
+  A.className='bad';
+  const d=n-s,c=S.a%10+S.b%10>=10;
+  say(d===-10&&c?'Presque ! As-tu fait le regroupement ? 10 unités font 1 dizaine.':Math.abs(d)%10===0?'Presque ! Vérifie tes dizaines.':Math.abs(d)<10?'Presque ! Vérifie tes unités.':'Pas encore. Utilise l\'outil pour t\'aider.','bad');
+ }
+};
+$('ans').oninput=()=>{$('ans').className='';say('')};
+$('next').onclick=()=>{const[a,b]=gen();setProb(a,b)};
+$('mineBtn').onclick=()=>{$('mine').classList.toggle('open');$('ma').focus()};
+$('mine').onsubmit=e=>{e.preventDefault();const a=parseInt($('ma').value),b=parseInt($('mb').value);
+ if(!(a>=1&&b>=1&&a+b<=100)){$('mineMsg').textContent='Choisis deux nombres de 1 ou plus, avec une somme de 100 ou moins.';return}
+ $('mineMsg').textContent='La somme doit être 100 ou moins.';setProb(a,b)};
+$('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.lv=+b.dataset.l;save();const[a,c]=gen();setProb(a,c)};
+function route(){const h=location.hash.slice(1);if(ST.some(s=>s.id===h)&&h!==S.tab){S.tab=h;if(S.used[h])$('ans').value='';$('ans').className='';say('');renderTop();renderStage()}}
+$('tabs').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const h=a.getAttribute('href').slice(1);try{history.replaceState(null,'','#'+h)}catch(x){}
+ S.tab=h;$('ans').value='';$('ans').className='';say('');renderTop();renderStage()};
+window.addEventListener('hashchange',route);
+$('steps').innerHTML=LV.map(l=>`<div><b>${l.t}</b>${l.d}<br><span style="font-size:15px">ex. ${l.ex} · ${l.cur}</span></div>`).join('');
+
+function start(d){
+ if(d&&d.a){Object.assign(S,d)}else{const h=location.hash.slice(1);if(ST.some(s=>s.id===h))S.tab=h;const[a,b]=gen();S.a=a;S.b=b}
+ renderTop();renderStage();
+}
+window.claude?.hot?.snapshot?.(()=>({lv:S.lv,a:S.a,b:S.b,tab:S.tab,stars:S.stars,used:S.used,done:S.done}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
